@@ -29,7 +29,13 @@ def save_image(file):
     # if cloudinary is set up, upload there and return the public url so the
     # image is stored permanently and can be viewed. otherwise save locally.
     if cloud.is_configured():
-        return cloud.upload_image(file)
+        try:
+            return cloud.upload_image(file)
+        except Exception as e:
+            # don't fail the whole upload if cloudinary has a problem
+            # (wrong key, network issue etc.), just save it locally instead
+            print("cloudinary upload failed, saving locally:", e)
+            file.stream.seek(0)
 
     ext = file.filename.rsplit(".", 1)[1].lower()
     filename = uuid.uuid4().hex + "." + ext
